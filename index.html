@@ -210,6 +210,27 @@ input[type=text],input[type=tel]{background:var(--ink);border:1px solid var(--li
 .rank-row .no{font-family:var(--display);font-weight:900;font-size:34px;text-align:center;color:var(--gold)}
 .rank-row .tot{font-family:var(--display);font-weight:900;font-size:34px;font-variant-numeric:tabular-nums}
 .rank-row .detail{font-size:14px;color:var(--muted)}
+.ceremony{display:grid;place-items:center;padding:10px 0 6px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,18px);width:100%;max-width:680px}
+.pod{flex:1;min-width:0;max-width:210px;display:grid;justify-items:center;gap:8px}
+.pod-top{display:grid;justify-items:center;gap:4px;text-align:center;opacity:0;animation:podPop .6s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--d) + .5s)}
+.pod-block{width:100%;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));display:grid;place-items:start center;padding-top:10px;font-family:var(--display);font-weight:900;font-size:26px;color:#fff;transform-origin:bottom;transform:scaleY(0);animation:podRise .7s ease-out forwards;animation-delay:var(--d);box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
+.pod1 .pod-block{height:190px}.pod2 .pod-block{height:140px}.pod3 .pod-block{height:100px}
+.pod-name{font-family:var(--display);font-size:clamp(17px,2.4vw,22px);overflow-wrap:anywhere}
+.pod1 .pod-name{font-size:clamp(20px,3vw,28px)}
+.pod-score{font-family:var(--display);font-weight:900;color:var(--gold);font-size:18px}
+.pod-badge{background:var(--red);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:20px;color:#1b2033;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.m1{background:radial-gradient(circle at 35% 30%,#fff3c4,#f0b429 60%,#b9800f);width:54px;height:54px;font-size:24px}
+.m2{background:radial-gradient(circle at 35% 30%,#ffffff,#c9ced8 60%,#8d93a1)}
+.m3{background:radial-gradient(circle at 35% 30%,#ffe0c2,#c98a4b 60%,#8a5526)}
+.trophy{width:64px;height:64px;animation:shine 1.6s ease-in-out infinite;animation-delay:3.2s}
+@keyframes podRise{to{transform:scaleY(1)}}
+@keyframes podPop{from{opacity:0;transform:translateY(16px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes shine{50%{transform:rotate(-8deg) scale(1.08)}}
+.rank-row.gold{border-color:var(--gold);box-shadow:0 0 0 2px rgba(240,180,41,.25)}
+.first-tag{background:var(--red);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-family:var(--body);font-weight:700}
+@media (prefers-reduced-motion:reduce){.pod-top{opacity:1}.pod-block{transform:none}}
 .review{display:grid;gap:8px}
 .review div{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;display:grid;gap:2px}
 .review b{color:var(--gold);font-family:var(--display)}
@@ -299,7 +320,7 @@ input[type=text],input[type=tel]{background:var(--ink);border:1px solid var(--li
           <tr><td>상대 말 잡기 (윷 한 번 더!)</td><td>+1점</td></tr>
           <tr><td>우리 말 1개 골인</td><td>+5점</td></tr>
         </table>
-        <p style="margin:0;font-size:14px;color:var(--muted)" class="ruleEnd">한 모둠의 말이 모두 골인하면 그 순간 게임이 끝나요. 점수가 가장 높은 모둠이 이겨요.</p>
+        <p style="margin:0;font-size:14px;color:var(--muted)" class="ruleEnd">한 모둠의 말이 모두 골인하면 그 순간 게임이 끝나요. 가장 먼저 골인한 모둠이 1등! 나머지는 점수 순서로 등수를 매겨요.</p>
         <p style="margin:0;font-size:14px;color:var(--muted)">예) 문제로 12점, 1번 잡고, 말 2개 골인 → 12 + 1 + 10 = 23점</p>
       </section>
       <section>
@@ -332,7 +353,10 @@ input[type=text],input[type=tel]{background:var(--ink);border:1px solid var(--li
 </section>
 
 <section class="screen" id="sEnd" hidden>
-  <div class="hero"><h1 id="endTitle">게임 끝!</h1><p>문제 맞히기 +1~3점 · 잡기 +1점 · 말 골인 +5점</p></div>
+  <div class="hero"><h1 id="endTitle">게임 끝!</h1><p>가장 먼저 말을 모두 골인시킨 모둠이 1등, 나머지는 점수 순서예요. (문제 +1~3점 · 잡기 +1점 · 말 골인 +5점)</p></div>
+  <h2 class="section-title" style="margin-top:8px">시상식</h2>
+  <div class="ceremony" id="ceremony"></div>
+  <h2 class="section-title">전체 순위</h2>
   <div class="rank" id="rankList"></div>
   <h2 class="section-title">오늘 나온 문제 다시 보기</h2>
   <div class="review" id="review"></div>
@@ -843,7 +867,7 @@ function checkCelebrate(s, initial){
   if(!key || celebrated.has(key)) return;
   celebrated.add(key); if(initial) return;
   if(mood==="ok"){ FX.correct(); confetti(big); }
-  else if(mood==="end"){ FX.fanfare(); confetti(true); }
+  else if(mood==="end"){ FX.step(); setTimeout(()=>FX.step(), 1000); setTimeout(()=>{ FX.fanfare(); confetti(true); }, 2300); setTimeout(()=>confetti(true), 3300); }
   else FX.wrong();
 }
 
@@ -957,7 +981,7 @@ function renderLobby(){
   $("startBtn").hidden = !tch; $("lobbyWait").hidden = tch; $("orderCtl").hidden = !tch;
   $("orderList").innerHTML = S.order.map((ti,k)=>`<li><span class="ord-no">${k+1}</span><span class="dot" style="background:${TEAM_COLORS[ti]}"></span><span class="ord-nm">${esc(S.teams[ti].name)}</span>${tch && k>0 ? `<button class="tbtn" data-up="${k}" aria-label="${esc(S.teams[ti].name)} 순서 올리기">↑</button>` : ""}</li>`).join("");
   $("lobbyUnits").innerHTML = "문제 범위: " + (S.units||["joseon"]).map(id=>`<b style="color:${unitOf(id).color}">${unitOf(id).short}</b>`).join(" · ");
-  document.querySelectorAll(".ruleEnd").forEach(el=>el.textContent = `한 모둠의 말 ${S.pieceCount}개가 모두 골인하면 그 순간 게임이 끝나요. 점수가 가장 높은 모둠이 이겨요.`);
+  document.querySelectorAll(".ruleEnd").forEach(el=>el.textContent = `한 모둠의 말 ${S.pieceCount}개가 모두 골인하면 그 순간 게임이 끝나요. 가장 먼저 골인한 모둠이 1등! 나머지는 점수 순서로 등수를 매겨요.`);
 }
 function renderPick(){
   const on = onlineTeams();
@@ -1066,15 +1090,45 @@ function tickBars(){
   document.querySelectorAll("[data-countdown]").forEach(el=>{ el.textContent = Math.max(0, Math.ceil(((+el.dataset.wait||NEXT_MS) - (now() - (+el.dataset.countdown)))/1000)); });
   document.querySelectorAll("[data-left]").forEach(el=>{ const ms = (+el.dataset.left) - now(); el.textContent = Math.min(QUIZ_MS/1000, Math.max(0, Math.ceil(ms/1000))) + "초"; el.classList.toggle("hurry", ms < 4000); }); document.querySelectorAll(".tbar i").forEach(el=>{ el.style.width = Math.max(0, 100 - (now()-(+el.dataset.start))/(+el.dataset.dur)*100) + "%"; }); }
 
-function renderEnd(){
-  $("endTitle").textContent = S.winner!==null && S.winner!==undefined ? `${S.teams[S.winner].name} 말이 모두 골인! 게임 끝` : "게임 끝!";
-  const rows = S.teams.map((t,i)=>({t,i,sc:score(t)})).sort((a,b)=>b.sc.total-a.sc.total || b.sc.home-a.sc.home);
+/* 순위: 가장 먼저 말을 모두 골인시킨 모둠은 무조건 1등, 나머지는 점수 순 */
+function ranking(){
+  const rows = S.teams.map((t,i)=>({t,i,sc:score(t)}));
+  const w = (S.winner!==null && S.winner!==undefined) ? S.winner : null;
+  const rest = rows.filter(r=>r.i!==w).sort((a,b)=>b.sc.total-a.sc.total || b.sc.home-a.sc.home || b.sc.cap-a.sc.cap);
+  const out = [];
+  if(w!==null) out.push(Object.assign(rows[w], {rank:1, first:true}));
   let rank = 0, prev = null;
-  $("rankList").innerHTML = rows.map((r,k)=>{
-    if(r.sc.total !== prev){ rank = k+1; prev = r.sc.total; }
-    return `<div class="rank-row"><div class="no">${rank}</div><div style="min-width:0"><h3 style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:16px;border-radius:50%;background:${TEAM_COLORS[r.i]};display:inline-block"></span>${esc(r.t.name)}</h3>
-      <div class="detail">문제 ${r.sc.quizN}개 맞힘 (+${r.sc.quiz}점) · 잡기 ${r.sc.cap}번 (+${r.sc.cap}점) · 골인 ${r.sc.home}개 (+${r.sc.home*HOME_PTS}점)</div></div><div class="tot">${r.sc.total}</div></div>`;
-  }).join("");
+  rest.forEach((r,k)=>{ const pos = k + (w!==null?1:0) + 1; if(r.sc.total!==prev){ rank = pos; prev = r.sc.total; } out.push(Object.assign(r, {rank, first:false})); });
+  return out;
+}
+let ceremonyKey = "";
+function renderEnd(){
+  const hasW = S.winner!==null && S.winner!==undefined;
+  $("endTitle").textContent = hasW ? `${S.teams[S.winner].name} 말이 모두 골인! 1등 확정` : "게임 끝! 점수로 순위를 정해요";
+  const rows = ranking();
+  const key = S.gid + "|" + rows.map(r=>r.i+":"+r.sc.total).join(",");
+  if(key !== ceremonyKey){
+    ceremonyKey = key;
+    // 같은 등수(동점)는 한 시상대에 함께 올려요
+    const groups = [];
+    rows.filter(r=>r.rank<=3).forEach(r=>{ const g = groups.find(x=>x.rank===r.rank); if(g) g.list.push(r); else groups.push({rank:r.rank, list:[r]}); });
+    const top = groups.slice(0,3).map(g=>Object.assign({}, g.list[0], {rank:g.rank, names:g.list.map(x=>x.t.name).join(" · "), first:g.list.some(x=>x.first)}));
+    const order = top.length>=3 ? [top[1],top[0],top[2]] : top.length===2 ? [top[1],top[0]] : top;
+    const medal = ["","금","은","동"], delay = {1:2.6, 2:1.4, 3:0.4};
+    $("ceremony").innerHTML = `<div class="podium">${order.map(r=>`
+      <div class="pod pod${r.rank}" style="--c:${TEAM_COLORS[r.i]};--d:${delay[r.rank]||0.4}s">
+        <div class="pod-top">
+          ${r.rank===1 ? `<svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v12a14 14 0 0 1-28 0z" fill="#f0b429"/><path d="M18 12H8a10 10 0 0 0 10 12M46 12h10a10 10 0 0 1-10 12" fill="none" stroke="#f0b429" stroke-width="4"/><rect x="29" y="33" width="6" height="12" fill="#d99a1e"/><rect x="20" y="45" width="24" height="7" rx="2" fill="#c9930a"/><path d="M26 14l3 6 6-9" stroke="#fff6d8" stroke-width="3" fill="none" opacity=".7"/></svg>` : ""}
+          <span class="medal m${r.rank}">${r.rank}</span>
+          <strong class="pod-name">${esc(r.names)}</strong>
+          <span class="pod-score">${r.sc.total}점</span>
+          ${r.first ? `<span class="pod-badge">가장 먼저 골인!</span>` : ""}
+        </div>
+        <div class="pod-block"><span>${medal[r.rank]||""}</span></div>
+      </div>`).join("")}</div>`;
+  }
+  $("rankList").innerHTML = rows.map(r=>`<div class="rank-row ${r.rank===1?"gold":""}"><div class="no">${r.rank}</div><div style="min-width:0"><h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="width:16px;height:16px;border-radius:50%;background:${TEAM_COLORS[r.i]};display:inline-block"></span>${esc(r.t.name)}${r.first?`<span class="first-tag">가장 먼저 골인 · 1등 확정</span>`:""}</h3>
+      <div class="detail">문제 ${r.sc.quizN}개 맞힘 (+${r.sc.quiz}점) · 잡기 ${r.sc.cap}번 (+${r.sc.cap}점) · 골인 ${r.sc.home}개 (+${r.sc.home*HOME_PTS}점)</div></div><div class="tot">${r.sc.total}</div></div>`).join("");
   const asked = (S.asked||[]).slice().reverse();
   $("review").innerHTML = asked.length ? asked.map(a=>{ const q = ALLQ[a.qi]; return `<div><span>${esc(q.q)}</span><span><b>정답: ${esc(q.o[q.a])}</b> <small>· ${esc(teamName(a.team))} ${a.ok?"맞힘":"틀림"} · ${esc(qTag(q).name)}${q.p ? ` · 교과서 ${q.p}쪽` : ""}</small></span></div>`; }).join("") : `<div>나온 문제가 없어요.</div>`;
   $("againBtn").hidden = !(role==="T"||role==="all");
