@@ -16,13 +16,13 @@
    선생님 주소: 사이트주소/?teacher      학생 주소: 사이트주소
    ===================================================================== */
 window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCVe_TIq1T6P6Ep_6SGc3oMV6iOfqEBou0",
-  authDomain: "joseon-yut.firebaseapp.com",
-  databaseURL: "https://joseon-yut-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "joseon-yut",
-  storageBucket: "joseon-yut.firebasestorage.app",
-  messagingSenderId: "709303199916",
-  appId: "1:709303199916:web:f0142d19a79ce043651709"
+  apiKey: "AIzaSyBm3ivwvaxwKzlFgITgYzfUlGZNV488mC8",
+  authDomain: "vibe-ba579.firebaseapp.com",
+  databaseURL: "https://vibe-ba579-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "vibe-ba579",
+  storageBucket: "vibe-ba579.firebasestorage.app",
+  messagingSenderId: "875537548934",
+  appId: "1:875537548934:web:02849083e528b4261fb307"
 };
 </script>
 <style>
@@ -619,7 +619,7 @@ async function makeFirebaseBackend(cfg){
   const db = getDatabase(app);
   onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
   let code = null, mySeat = null; const unsubs = [];
-  const p = k => `rooms/${code}/${k}`;
+  const p = k => `yutRooms/${code}/${k}`;
   async function claim(team){
     const r = ref(db, p("seats/"+team));
     const res = await runTransaction(r, cur => (!cur || cur === tabId) ? tabId : undefined);
@@ -638,7 +638,7 @@ async function makeFirebaseBackend(cfg){
     onSeats(cb){ unsubs.push(onValue(ref(db,p("seats")), s => cb(s.val()||{}))); },
     claimSeat: claim,
     releaseSeat(team){ const r = ref(db, p("seats/"+team)); get(r).then(s=>{ if(s.val()===tabId) remove(r); }).catch(()=>{}); if(mySeat===team) mySeat = null; },
-    async exists(c){ const s = await get(ref(db,`rooms/${c}/state`)); return s.exists(); },
+    async exists(c){ const s = await get(ref(db,`yutRooms/${c}/state`)); return s.exists(); },
     leave(){ unsubs.splice(0).forEach(u=>{ try{u();}catch(e){} }); }
   };
 }
